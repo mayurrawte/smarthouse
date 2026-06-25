@@ -1,0 +1,15 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; color: #1a2b1a; background: #f4f7f4; }
+header { background: #2e7d32; color: #fff; padding: 12px 20px; }
+header h1 { margin: 0; font-size: 20px; }
+main { display: flex; gap: 24px; padding: 20px; flex-wrap: wrap; }
+section { background: #fff; border: 1px solid #d7e0d7; border-radius: 8px; padding: 16px; }
+#devices { min-width: 240px; }
+#detail { flex: 1; min-width: 320px; }
+#device-list { list-style: none; padding: 0; }
+#device-list button { width: 100%; text-align: left; padding: 8px; margin: 2px 0; cursor: pointer; }
+textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border: 1px solid #d7e0d7; padding: 6px; text-align: left; vertical-align: top; }
+button { background: #2e7d32; color: #fff; border: 0; border-radius: 4px; padding: 8px 12px; cursor: pointer; }
+#save-msg { margin-left: 10px; font-size: 13px; }

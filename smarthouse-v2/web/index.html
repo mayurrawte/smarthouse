@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>smarthouse-v2</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header><h1>smarthouse-v2</h1></header>
+  <main>
+    <section id="devices">
+      <h2>Devices</h2>
+      <ul id="device-list"></ul>
+      <form id="create-form">
+        <input id="device-name" placeholder="New device name" required />
+        <button type="submit">Add device</button>
+      </form>
+    </section>
+    <section id="detail" hidden>
+      <h2 id="detail-title"></h2>
+      <p>Status: <span id="status-badge">—</span></p>
+      <h3>Config</h3>
+      <textarea id="config-editor" rows="18" spellcheck="false"></textarea>
+      <div>
+        <button id="save-config">Save &amp; push config</button>
+        <span id="save-msg"></span>
+      </div>
+      <h3>Latest telemetry</h3>
+      <table id="telemetry"><thead><tr><th>time</th><th>readings</th><th>actuators</th></tr></thead>
+        <tbody></tbody></table>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
