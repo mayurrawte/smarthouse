@@ -40,10 +40,16 @@ async function refreshTelemetry() {
   tbody.innerHTML = "";
   rows.slice().reverse().forEach((r) => {
     const tr = document.createElement("tr");
-    tr.innerHTML =
-      "<td>" + (r.ts || "") + "</td>" +
-      "<td>" + JSON.stringify(r.payload.readings || {}) + "</td>" +
-      "<td>" + JSON.stringify(r.payload.actuators || {}) + "</td>";
+    const cells = [
+      r.ts || "",
+      JSON.stringify(r.payload.readings || {}),
+      JSON.stringify(r.payload.actuators || {}),
+    ];
+    cells.forEach((value) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
     tbody.appendChild(tr);
   });
 }
@@ -51,13 +57,17 @@ async function refreshTelemetry() {
 document.getElementById("create-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = document.getElementById("device-name").value;
-  await api("/devices", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name }),
-  });
-  document.getElementById("device-name").value = "";
-  loadDevices();
+  try {
+    await api("/devices", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name }),
+    });
+    document.getElementById("device-name").value = "";
+    await loadDevices();
+  } catch (err) {
+    alert("Could not create device: " + err.message);
+  }
 });
 
 document.getElementById("save-config").addEventListener("click", async () => {
