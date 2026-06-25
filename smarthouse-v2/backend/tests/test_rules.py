@@ -71,3 +71,23 @@ def test_all_declared_actuators_present():
     c = cfg([IRRIGATE])
     state = evaluate(c, {"soil1": 800}, {})
     assert set(state.keys()) == {"pump", "fan", "heater"}
+
+def test_above_turns_on_at_on_threshold_boundary():
+    c = cfg([IRRIGATE])
+    assert evaluate(c, {"soil1": 750}, {})["pump"] is True
+
+def test_above_turns_off_at_off_threshold_boundary():
+    c = cfg([IRRIGATE])
+    assert evaluate(c, {"soil1": 700}, {"pump": True})["pump"] is False
+
+def test_below_turns_on_at_on_threshold_boundary():
+    rule = {"id": "heat", "input": "dht1.temp", "actuator": "heater",
+            "when": "below", "on_threshold": 18, "off_threshold": 21}
+    c = cfg([rule])
+    assert evaluate(c, {"dht1.temp": 18}, {})["heater"] is True
+
+def test_below_turns_off_at_off_threshold_boundary():
+    rule = {"id": "heat", "input": "dht1.temp", "actuator": "heater",
+            "when": "below", "on_threshold": 18, "off_threshold": 21}
+    c = cfg([rule])
+    assert evaluate(c, {"dht1.temp": 21}, {"heater": True})["heater"] is False
