@@ -54,3 +54,15 @@ def test_put_config_missing_device_404(client):
     cfg = _greenhouse_config("nonexistent")
     r = client.put("/api/devices/nonexistent/config", json=cfg)
     assert r.status_code == 404
+
+def test_get_status_unknown_by_default(client):
+    device_id = client.post("/api/devices", json={"name": "G"}).json()["device_id"]
+    r = client.get(f"/api/devices/{device_id}/status")
+    assert r.status_code == 200
+    assert r.json()["status"] == "unknown"
+
+def test_get_status_reflects_state(client):
+    device_id = client.post("/api/devices", json={"name": "G"}).json()["device_id"]
+    client.app.state.device_status[device_id] = "online"
+    r = client.get(f"/api/devices/{device_id}/status")
+    assert r.json()["status"] == "online"

@@ -21,13 +21,18 @@ async def _store_telemetry(device_id: str, payload: dict):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    app.state.device_status = {}
     if os.getenv("MQTT_DISABLED") == "1":
         app.state.bridge = None
         yield
         return
     host = os.getenv("MQTT_BROKER_HOST", "test.mosquitto.org")
     port = int(os.getenv("MQTT_BROKER_PORT", "1883"))
-    bridge = MqttBridge(host, port, _store_telemetry)
+
+    async def on_status(device_id: str, status: str):
+        app.state.device_status[device_id] = status
+
+    bridge = MqttBridge(host, port, _store_telemetry, on_status=on_status)
     app.state.bridge = bridge
     task = asyncio.create_task(bridge.run())
     try:

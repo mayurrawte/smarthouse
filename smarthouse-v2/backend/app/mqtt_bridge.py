@@ -21,11 +21,24 @@ def parse_telemetry(topic: str, payload: bytes) -> tuple[str, dict] | None:
     return device_id, data
 
 
+def parse_status(topic: str, payload: bytes) -> tuple[str, str] | None:
+    """Pure: (device_id, status_string) or None on bad topic/payload."""
+    device_id = parse_device_topic(topic)
+    if device_id is None:
+        return None
+    try:
+        status = payload.decode().strip()
+    except (UnicodeDecodeError, AttributeError):
+        return None
+    return device_id, status
+
+
 class MqttBridge:
-    def __init__(self, host: str, port: int, on_telemetry):
+    def __init__(self, host: str, port: int, on_telemetry, on_status=None):
         self.host = host
         self.port = port
         self.on_telemetry = on_telemetry  # async callable(device_id, payload)
+        self.on_status = on_status
         self._client = None
         self.connected = False
 
@@ -39,9 +52,20 @@ class MqttBridge:
                     self._client = client
                     self.connected = True
                     await client.subscribe(f"{BASE}/+/telemetry")
+                    await client.subscribe(f"{BASE}/+/status")
                     log.info("MQTT bridge connected to %s:%s", self.host, self.port)
                     async for message in client.messages:
-                        parsed = parse_telemetry(str(message.topic), message.payload)
+                        topic = str(message.topic)
+                        if topic.endswith("/status"):
+                            parsed = parse_status(topic, message.payload)
+                            if parsed is not None and self.on_status is not None:
+                                device_id, status = parsed
+                                try:
+                                    await self.on_status(device_id, status)
+                                except Exception:
+                                    log.exception("on_status handler failed for %s", device_id)
+                            continue
+                        parsed = parse_telemetry(topic, message.payload)
                         if parsed is None:
                             continue
                         device_id, data = parsed

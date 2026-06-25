@@ -78,3 +78,9 @@ def get_telemetry(device_id: str, limit: int = 100, session: Session = Depends(g
         .order_by(Reading.id.desc()).limit(limit)
     ).all()
     return list(reversed(rows))
+
+
+@router.get("/devices/{device_id}/status")
+def get_status(device_id: str, request: Request):
+    statuses = getattr(request.app.state, "device_status", {})
+    return {"status": statuses.get(device_id, "unknown")}

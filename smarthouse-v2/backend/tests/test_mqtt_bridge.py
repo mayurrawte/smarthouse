@@ -2,7 +2,7 @@ import asyncio
 import json
 import pytest
 from app.topics import config_topic, telemetry_topic, status_topic, parse_device_topic
-from app.mqtt_bridge import parse_telemetry, MqttBridge
+from app.mqtt_bridge import parse_telemetry, parse_status, MqttBridge
 
 def test_topic_builders():
     assert config_topic("d1") == "smarthouse/v2/d1/config"
@@ -50,3 +50,9 @@ def test_publish_config_disconnected_with_stale_client_raises():
     bridge.connected = False   # ...but we are not connected
     with pytest.raises(RuntimeError):
         asyncio.run(bridge.publish_config("d1", {}))
+
+def test_parse_status_ok():
+    assert parse_status("smarthouse/v2/d1/status", b"online") == ("d1", "online")
+
+def test_parse_status_bad_topic():
+    assert parse_status("garbage", b"online") is None

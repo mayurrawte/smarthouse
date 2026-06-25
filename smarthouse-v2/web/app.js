@@ -30,7 +30,18 @@ async function selectDevice(id) {
   document.getElementById("save-msg").textContent = "";
   if (pollTimer) clearInterval(pollTimer);
   refreshTelemetry();
-  pollTimer = setInterval(refreshTelemetry, 3000);
+  refreshStatus();
+  pollTimer = setInterval(() => { refreshTelemetry(); refreshStatus(); }, 3000);
+}
+
+async function refreshStatus() {
+  if (!selectedId) return;
+  try {
+    const s = await api("/devices/" + selectedId + "/status");
+    document.getElementById("status-badge").textContent = s.status;
+  } catch (err) {
+    // leave the badge unchanged on error
+  }
 }
 
 async function refreshTelemetry() {
