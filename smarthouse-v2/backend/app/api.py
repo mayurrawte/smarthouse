@@ -56,9 +56,11 @@ async def update_config(device_id: str, config: dict, request: Request,
     try:
         validated = DeviceConfig.model_validate(config)
     except ValidationError as exc:
-        # Pydantic's ctx may contain non-serializable objects (e.g. ValueError);
-        # convert to a plain string detail to ensure JSON-serialisability.
-        raise HTTPException(status_code=422, detail=str(exc))
+        detail = [
+            {"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]}
+            for e in exc.errors()
+        ]
+        raise HTTPException(status_code=422, detail=detail)
     dev.config = validated.model_dump()
     session.add(dev)
     session.commit()
