@@ -56,3 +56,9 @@ def test_parse_status_ok():
 
 def test_parse_status_bad_topic():
     assert parse_status("garbage", b"online") is None
+
+def test_parse_status_bad_payload():
+    assert parse_status("smarthouse/v2/d1/status", b"\xff\xfe") is None
+
+def test_parse_status_wrong_suffix():
+    assert parse_status("smarthouse/v2/d1/telemetry", b"online") is None

@@ -22,7 +22,9 @@ def parse_telemetry(topic: str, payload: bytes) -> tuple[str, dict] | None:
 
 
 def parse_status(topic: str, payload: bytes) -> tuple[str, str] | None:
-    """Pure: (device_id, status_string) or None on bad topic/payload."""
+    """Pure: (device_id, status_string), or None on a non-status topic or bad payload."""
+    if not topic.endswith("/status"):
+        return None
     device_id = parse_device_topic(topic)
     if device_id is None:
         return None
