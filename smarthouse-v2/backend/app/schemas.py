@@ -50,6 +50,7 @@ class DeviceConfig(BaseModel):
         actuator_ids = [a.id for a in self.actuators]
         if len(actuator_ids) != len(set(actuator_ids)):
             raise ValueError("duplicate actuator id")
+        actuator_id_set = set(actuator_ids)
         sensor_ids = [s.id for s in self.sensors]
         if len(sensor_ids) != len(set(sensor_ids)):
             raise ValueError("duplicate sensor id")
@@ -57,7 +58,7 @@ class DeviceConfig(BaseModel):
         keys = self.reading_keys()
         driven: set[str] = set()
         for r in self.rules:
-            if r.actuator not in actuator_ids:
+            if r.actuator not in actuator_id_set:
                 raise ValueError(f"rule {r.id}: unknown actuator {r.actuator}")
             if r.input not in keys:
                 raise ValueError(f"rule {r.id}: unknown input {r.input}")

@@ -72,3 +72,15 @@ def test_between_requires_low_le_high():
          "when": "between", "low": 30, "high": 20}]}
     with pytest.raises(ValidationError):
         DeviceConfig.model_validate(bad)
+
+def test_above_missing_thresholds_rejected():
+    bad = {**VALID, "rules": [
+        {"id": "x", "input": "soil1", "actuator": "pump", "when": "above"}]}
+    with pytest.raises(ValidationError):
+        DeviceConfig.model_validate(bad)
+
+def test_between_missing_low_high_rejected():
+    bad = {**VALID, "rules": [
+        {"id": "x", "input": "dht1.temp", "actuator": "pump", "when": "between"}]}
+    with pytest.raises(ValidationError):
+        DeviceConfig.model_validate(bad)
