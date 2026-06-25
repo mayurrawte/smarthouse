@@ -43,3 +43,10 @@ def test_publish_config_when_disconnected_raises():
     bridge = MqttBridge("localhost", 1883, on_telemetry=None)
     with pytest.raises(RuntimeError):
         asyncio.run(bridge.publish_config("d1", {}))
+
+def test_publish_config_disconnected_with_stale_client_raises():
+    bridge = MqttBridge("localhost", 1883, on_telemetry=None)
+    bridge._client = object()  # a stale client is present...
+    bridge.connected = False   # ...but we are not connected
+    with pytest.raises(RuntimeError):
+        asyncio.run(bridge.publish_config("d1", {}))
