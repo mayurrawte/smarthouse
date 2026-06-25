@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, UTC
 from sqlmodel import SQLModel, Field, Column, JSON
 
 
@@ -11,5 +11,5 @@ class Device(SQLModel, table=True):
 class Reading(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     device_id: str = Field(index=True, foreign_key="device.device_id")
-    ts: datetime = Field(default_factory=datetime.utcnow)
+    ts: datetime = Field(default_factory=lambda: datetime.now(UTC))
     payload: dict = Field(default_factory=dict, sa_column=Column(JSON))

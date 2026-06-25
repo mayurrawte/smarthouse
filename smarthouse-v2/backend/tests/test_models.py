@@ -14,6 +14,7 @@ def test_device_roundtrip_with_json_config():
         assert dev.name == "Greenhouse"
         assert dev.config["sensors"] == []
 
+
 def test_reading_stores_payload():
     engine = make_engine("sqlite://")
     init_db(engine)
