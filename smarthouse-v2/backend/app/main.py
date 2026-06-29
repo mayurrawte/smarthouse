@@ -22,6 +22,7 @@ async def _store_telemetry(device_id: str, payload: dict):
 async def lifespan(app: FastAPI):
     init_db()
     app.state.device_status = {}
+    app.state.overrides = {}  # device_id -> {actuator_id: "on"|"off"}
     if os.getenv("MQTT_DISABLED") == "1":
         app.state.bridge = None
         yield

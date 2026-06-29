@@ -4,7 +4,7 @@ import logging
 
 import aiomqtt
 
-from .topics import BASE, config_topic, parse_device_topic
+from .topics import BASE, config_topic, cmd_topic, status_topic, parse_device_topic
 
 log = logging.getLogger("mqtt_bridge")
 
@@ -88,3 +88,19 @@ class MqttBridge:
         await self._client.publish(
             config_topic(device_id), json.dumps(config), qos=1, retain=True
         )
+
+    async def publish_command(self, device_id: str, overrides: dict):
+        """Publish the full manual-override map (retained), so a reconnecting
+        device restores the current overrides. {} clears all overrides."""
+        if not self.connected or self._client is None:
+            raise RuntimeError("MQTT bridge not connected")
+        await self._client.publish(
+            cmd_topic(device_id), json.dumps(overrides), qos=1, retain=True
+        )
+
+    async def clear_retained(self, device_id: str):
+        """Best-effort: wipe retained config/cmd/status when a device is deleted."""
+        if not self.connected or self._client is None:
+            return
+        for topic in (config_topic(device_id), cmd_topic(device_id), status_topic(device_id)):
+            await self._client.publish(topic, b"", qos=1, retain=True)

@@ -16,7 +16,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 from app.schemas import DeviceConfig          # noqa: E402
 from app.rules import evaluate                # noqa: E402
-from app.topics import config_topic, telemetry_topic, status_topic  # noqa: E402
+from app.topics import config_topic, telemetry_topic, status_topic, cmd_topic  # noqa: E402
 
 import aiomqtt  # noqa: E402
 
@@ -43,6 +43,7 @@ async def main(device_id: str, host: str, port: int):
     config: DeviceConfig | None = None
     readings: dict = {}
     state: dict = {}
+    overrides: dict = {}  # {actuator_id: "on"|"off"} — manual override wins over rules
 
     async with aiomqtt.Client(
         host, port,
@@ -50,6 +51,7 @@ async def main(device_id: str, host: str, port: int):
     ) as client:
         await client.publish(status_topic(device_id), b"online", qos=1, retain=True)
         await client.subscribe(config_topic(device_id))
+        await client.subscribe(cmd_topic(device_id))
         print(f"virtual device {device_id} online; waiting for config…")
 
         async def loop():
@@ -58,6 +60,9 @@ async def main(device_id: str, host: str, port: int):
                 if config is not None:
                     readings = fake_readings(config, readings)
                     state = evaluate(config, readings, state)
+                    for actuator, mode in overrides.items():  # override beats the rules
+                        if actuator in state:
+                            state[actuator] = (mode == "on")
                     payload = {"readings": readings, "actuators": state}
                     await client.publish(telemetry_topic(device_id), json.dumps(payload))
                     print("published", payload)
@@ -65,6 +70,13 @@ async def main(device_id: str, host: str, port: int):
 
         task = asyncio.create_task(loop())
         async for message in client.messages:
+            if str(message.topic).endswith("/cmd"):
+                try:
+                    overrides = json.loads(message.payload) or {}
+                    print("overrides:", overrides)
+                except Exception as exc:
+                    print("ignoring bad command:", exc)
+                continue
             try:
                 config = DeviceConfig.model_validate(json.loads(message.payload))
                 print("received config:", config.name)
