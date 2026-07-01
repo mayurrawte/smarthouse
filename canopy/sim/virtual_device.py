@@ -1,4 +1,4 @@
-"""Virtual Sprout device. Subscribes to its config over MQTT and
+"""Virtual Canopy device. Subscribes to its config over MQTT and
 publishes telemetry obeying the shared rule engine. No hardware required.
 
 Usage:

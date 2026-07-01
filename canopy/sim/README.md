@@ -1,6 +1,6 @@
 # Virtual device
 
-Simulates a Sprout device with no hardware, reusing the backend rule engine.
+Simulates a Canopy device with no hardware, reusing the backend rule engine.
 
 ## End-to-end smoke test (needs network: public MQTT broker)
 

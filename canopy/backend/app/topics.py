@@ -1,4 +1,4 @@
-BASE = "sprout"
+BASE = "canopy"
 
 
 def config_topic(device_id: str) -> str:
@@ -19,6 +19,6 @@ def cmd_topic(device_id: str) -> str:
 
 def parse_device_topic(topic: str) -> str | None:
     parts = topic.split("/")
-    if len(parts) >= 3 and parts[0] == "sprout":
+    if len(parts) >= 3 and parts[0] == "canopy":
         return parts[1]
     return None

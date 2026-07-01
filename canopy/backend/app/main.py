@@ -42,7 +42,7 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Sprout", lifespan=lifespan)
+app = FastAPI(title="Canopy", lifespan=lifespan)
 app.include_router(router)
 
 # Static dashboard (created in Task 6). html=True serves index.html at "/".

@@ -10,6 +10,6 @@ services:
     environment:
       MQTT_BROKER_HOST: ${MQTT_BROKER_HOST:-test.mosquitto.org}
       MQTT_BROKER_PORT: ${MQTT_BROKER_PORT:-1883}
-      DATABASE_URL: sqlite:////app/backend/sprout.db
+      DATABASE_URL: sqlite:////app/backend/canopy.db
     ports:
       - "8000:8000"
