@@ -7,7 +7,7 @@ def make_engine(url: str):
     return create_engine(url, connect_args=connect_args)
 
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./canopy.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./sprout.db")
 engine = make_engine(DATABASE_URL)
 
 
