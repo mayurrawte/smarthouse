@@ -1,4 +1,5 @@
-from typing import Literal, Optional
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -6,7 +7,7 @@ class SensorCfg(BaseModel):
     id: str
     type: Literal["soil_moisture", "dht"]
     pin: str
-    metrics: Optional[list[str]] = None
+    metrics: list[str] | None = None
 
 
 class ActuatorCfg(BaseModel):
@@ -21,10 +22,10 @@ class RuleCfg(BaseModel):
     input: str
     actuator: str
     when: Literal["above", "below", "between"]
-    on_threshold: Optional[float] = None
-    off_threshold: Optional[float] = None
-    low: Optional[float] = None
-    high: Optional[float] = None
+    on_threshold: float | None = None
+    off_threshold: float | None = None
+    low: float | None = None
+    high: float | None = None
 
 
 class DeviceConfig(BaseModel):
@@ -39,7 +40,7 @@ class DeviceConfig(BaseModel):
         keys: set[str] = set()
         for s in self.sensors:
             if s.type == "dht":
-                for m in (s.metrics or []):
+                for m in s.metrics or []:
                     keys.add(f"{s.id}.{m}")
             else:
                 keys.add(s.id)
@@ -68,7 +69,9 @@ class DeviceConfig(BaseModel):
 
             if r.when in ("above", "below"):
                 if r.on_threshold is None or r.off_threshold is None:
-                    raise ValueError(f"rule {r.id}: on_threshold and off_threshold required for '{r.when}'")
+                    raise ValueError(
+                        f"rule {r.id}: on_threshold and off_threshold required for '{r.when}'"
+                    )
                 if r.when == "above" and r.on_threshold < r.off_threshold:
                     raise ValueError(f"rule {r.id}: 'above' requires on_threshold >= off_threshold")
                 if r.when == "below" and r.on_threshold > r.off_threshold:

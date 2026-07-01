@@ -1,10 +1,11 @@
 """Virtual Canopy device. Subscribes to its config over MQTT and
 publishes telemetry obeying the shared rule engine. No hardware required.
 
-Usage:
-  PYTHONPATH=../backend python virtual_device.py <device_id> \
+Usage (from the backend project so the shared venv + app package resolve):
+  cd ../backend && uv run python ../sim/virtual_device.py <device_id> \
       [--host test.mosquitto.org] [--port 1883]
 """
+
 import argparse
 import asyncio
 import json
@@ -14,11 +15,10 @@ import sys
 
 # Import the shared backend brain.
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
-from app.schemas import DeviceConfig          # noqa: E402
-from app.rules import evaluate                # noqa: E402
-from app.topics import config_topic, telemetry_topic, status_topic, cmd_topic  # noqa: E402
-
 import aiomqtt  # noqa: E402
+from app.rules import evaluate  # noqa: E402
+from app.schemas import DeviceConfig  # noqa: E402
+from app.topics import cmd_topic, config_topic, status_topic, telemetry_topic  # noqa: E402
 
 _rng = random.Random(1234)
 
@@ -46,7 +46,8 @@ async def main(device_id: str, host: str, port: int):
     overrides: dict = {}  # {actuator_id: "on"|"off"} — manual override wins over rules
 
     async with aiomqtt.Client(
-        host, port,
+        host,
+        port,
         will=aiomqtt.Will(status_topic(device_id), b"offline", qos=1, retain=True),
     ) as client:
         await client.publish(status_topic(device_id), b"online", qos=1, retain=True)
@@ -62,7 +63,7 @@ async def main(device_id: str, host: str, port: int):
                     state = evaluate(config, readings, state)
                     for actuator, mode in overrides.items():  # override beats the rules
                         if actuator in state:
-                            state[actuator] = (mode == "on")
+                            state[actuator] = mode == "on"
                     payload = {"readings": readings, "actuators": state}
                     await client.publish(telemetry_topic(device_id), json.dumps(payload))
                     print("published", payload)

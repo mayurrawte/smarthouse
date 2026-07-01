@@ -1,7 +1,9 @@
 from .schemas import DeviceConfig
 
 
-def evaluate(config: DeviceConfig, readings: dict[str, float], prev_state: dict[str, bool]) -> dict[str, bool]:
+def evaluate(
+    config: DeviceConfig, readings: dict[str, float], prev_state: dict[str, bool]
+) -> dict[str, bool]:
     """Pure function. Returns {actuator_id: bool} for every declared actuator.
 
     - above:  on when value >= on_threshold, off when value <= off_threshold,

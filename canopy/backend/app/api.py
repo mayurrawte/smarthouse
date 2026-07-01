@@ -28,8 +28,12 @@ class CommandBody(BaseModel):
 
 def _default_config(device_id: str, name: str) -> dict:
     return {
-        "device_id": device_id, "name": name, "report_interval_s": 10,
-        "sensors": [], "actuators": [], "rules": [],
+        "device_id": device_id,
+        "name": name,
+        "report_interval_s": 10,
+        "sensors": [],
+        "actuators": [],
+        "rules": [],
     }
 
 
@@ -58,8 +62,9 @@ def get_device(device_id: str, session: Session = Depends(get_session)):
 
 
 @router.put("/devices/{device_id}/config")
-async def update_config(device_id: str, config: dict, request: Request,
-                        session: Session = Depends(get_session)):
+async def update_config(
+    device_id: str, config: dict, request: Request, session: Session = Depends(get_session)
+):
     dev = session.get(Device, device_id)
     if dev is None:
         raise HTTPException(status_code=404, detail="device not found")
@@ -67,11 +72,8 @@ async def update_config(device_id: str, config: dict, request: Request,
     try:
         validated = DeviceConfig.model_validate(config)
     except ValidationError as exc:
-        detail = [
-            {"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]}
-            for e in exc.errors()
-        ]
-        raise HTTPException(status_code=422, detail=detail)
+        detail = [{"loc": list(e["loc"]), "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+        raise HTTPException(status_code=422, detail=detail) from exc
     dev.config = validated.model_dump()
     session.add(dev)
     session.commit()
@@ -85,8 +87,10 @@ async def update_config(device_id: str, config: dict, request: Request,
 @router.get("/devices/{device_id}/telemetry")
 def get_telemetry(device_id: str, limit: int = 100, session: Session = Depends(get_session)):
     rows = session.exec(
-        select(Reading).where(Reading.device_id == device_id)
-        .order_by(Reading.id.desc()).limit(limit)
+        select(Reading)
+        .where(Reading.device_id == device_id)
+        .order_by(Reading.id.desc())
+        .limit(limit)
     ).all()
     return list(reversed(rows))
 
@@ -105,8 +109,9 @@ def list_presets():
 
 
 @router.patch("/devices/{device_id}")
-async def rename_device(device_id: str, body: RenameDevice, request: Request,
-                        session: Session = Depends(get_session)):
+async def rename_device(
+    device_id: str, body: RenameDevice, request: Request, session: Session = Depends(get_session)
+):
     dev = session.get(Device, device_id)
     if dev is None:
         raise HTTPException(status_code=404, detail="device not found")
@@ -124,8 +129,7 @@ async def rename_device(device_id: str, body: RenameDevice, request: Request,
 
 
 @router.delete("/devices/{device_id}", status_code=204)
-async def delete_device(device_id: str, request: Request,
-                        session: Session = Depends(get_session)):
+async def delete_device(device_id: str, request: Request, session: Session = Depends(get_session)):
     dev = session.get(Device, device_id)
     if dev is None:
         raise HTTPException(status_code=404, detail="device not found")
@@ -149,8 +153,9 @@ def get_overrides(device_id: str, request: Request):
 
 
 @router.post("/devices/{device_id}/command")
-async def send_command(device_id: str, body: CommandBody, request: Request,
-                       session: Session = Depends(get_session)):
+async def send_command(
+    device_id: str, body: CommandBody, request: Request, session: Session = Depends(get_session)
+):
     """Force an actuator on/off, or 'auto' to release it back to the rules.
     Stores the full override map and pushes it (retained) to the device."""
     dev = session.get(Device, device_id)

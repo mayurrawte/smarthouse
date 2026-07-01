@@ -1,0 +1,42 @@
+[project]
+name = "canopy"
+version = "0.1.0"
+description = "Canopy — config-driven micro-climate & irrigation controller platform"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "sqlmodel>=0.0.16",
+    "aiomqtt>=2.0",
+    "pydantic>=2.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "httpx>=0.27",
+    "ruff>=0.6",
+]
+
+# Application project (backend app + simulator run from source), not a distributable
+# package, so uv installs only the dependencies — no build backend needed.
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+# FastAPI's dependency-injection idiom (`= Depends(...)` / `= Query(...)` in
+# argument defaults) is intentional, so exempt it from flake8-bugbear B008.
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.Path",
+    "fastapi.Body",
+    "fastapi.Header",
+]

@@ -1,15 +1,16 @@
-# Dev convenience: runs the backend. Uses the public MQTT test broker by default.
+# Dev convenience: runs the backend with uv. Uses the public MQTT test broker by default.
 # (A local Mosquitto service can be added here when moving off the public broker.)
 services:
   backend:
-    image: python:3.11-slim
-    working_dir: /app/backend
+    image: ghcr.io/astral-sh/uv:python3.11-bookworm-slim
+    working_dir: /app
     volumes:
       - ./:/app
-    command: bash -c "pip install -r requirements.txt && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    command: bash -lc "uv sync --frozen && cd backend && uv run uvicorn app.main:app --host 0.0.0.0 --port 8000"
     environment:
       MQTT_BROKER_HOST: ${MQTT_BROKER_HOST:-test.mosquitto.org}
       MQTT_BROKER_PORT: ${MQTT_BROKER_PORT:-1883}
       DATABASE_URL: sqlite:////app/backend/canopy.db
+      UV_PROJECT_ENVIRONMENT: /opt/uv-venv
     ports:
       - "8000:8000"

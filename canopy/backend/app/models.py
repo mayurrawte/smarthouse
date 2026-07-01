@@ -1,5 +1,6 @@
-from datetime import datetime, UTC
-from sqlmodel import SQLModel, Field, Column, JSON
+from datetime import UTC, datetime
+
+from sqlmodel import JSON, Column, Field, SQLModel
 
 
 class Device(SQLModel, table=True):

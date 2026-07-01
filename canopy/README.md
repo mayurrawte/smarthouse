@@ -24,11 +24,9 @@ Config-driven micro-climate & irrigation controller platform. Modernizes the
 
 ## Quick start
 ```bash
-cd backend
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload    # serve API + dashboard at http://localhost:8000
+uv sync                                 # create .venv + install deps (from uv.lock)
+cp backend/.env.example backend/.env
+cd backend && uv run uvicorn app.main:app --reload   # API + dashboard at http://localhost:8000
 ```
 
 Then create a device in the UI, apply a preset, and run the simulator
