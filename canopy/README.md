@@ -1,4 +1,4 @@
-# smarthouse-v2
+# Canopy
 
 Config-driven micro-climate & irrigation controller platform. Modernizes the
 2017 `smarthouse` project: behavior is defined by a per-device JSON config
@@ -38,7 +38,7 @@ Then create a device in the UI, apply a preset, and run the simulator
 Config is **cloud-managed**: edit it in the dashboard; the backend validates it
 and pushes it (retained) over MQTT to the device.
 
-MQTT topics (per device): `smarthouse/v2/<device_id>/{config,telemetry,status,cmd}`
+MQTT topics (per device): `canopy/<device_id>/{config,telemetry,status,cmd}`
 — `config` and `cmd` flow backend→device (retained); `telemetry` and `status`
 (LWT) flow device→backend.
 
