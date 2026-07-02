@@ -1,0 +1,24 @@
+BASE = "canopy"
+
+
+def config_topic(device_id: str) -> str:
+    return f"{BASE}/{device_id}/config"
+
+
+def telemetry_topic(device_id: str) -> str:
+    return f"{BASE}/{device_id}/telemetry"
+
+
+def status_topic(device_id: str) -> str:
+    return f"{BASE}/{device_id}/status"
+
+
+def cmd_topic(device_id: str) -> str:
+    return f"{BASE}/{device_id}/cmd"
+
+
+def parse_device_topic(topic: str) -> str | None:
+    parts = topic.split("/")
+    if len(parts) >= 3 and parts[0] == "canopy":
+        return parts[1]
+    return None
